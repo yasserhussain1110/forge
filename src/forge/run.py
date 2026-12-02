@@ -2,6 +2,7 @@ from forge.model import load_llama
 from transformers import AutoTokenizer
 import torch
 from forge.generate import generate
+from forge.detokenizer import IncrementalDetokenizer
 from huggingface_hub import hf_hub_download
 import json
 
@@ -24,5 +25,9 @@ tokenized_chat = tokenizer.apply_chat_template(
 with torch.no_grad():
     input_tokens = tokenized_chat["input_ids"][0].to("cuda")
     # input_tokens = tokenized_chat["input_ids"][0]
-    response = generate(llama, input_tokens, config["eos_token_id"], 1.5)
-    print(tokenizer.decode(response[len(input_tokens):], skip_special_tokens=True))
+    detok = IncrementalDetokenizer(tokenizer)
+    response, finish_reason = generate(
+        llama, input_tokens, config["eos_token_id"], max_tokens=256,
+        on_token=detok.handle,
+    )
+    print(f"\n[finish_reason: {finish_reason}]")
