@@ -24,5 +24,5 @@ tokenized_chat = tokenizer.apply_chat_template(
 with torch.no_grad():
     input_tokens = tokenized_chat["input_ids"][0].to("cuda")
     # input_tokens = tokenized_chat["input_ids"][0]
-    response = generate(llama, input_tokens, config["eos_token_id"])
+    response = generate(llama, input_tokens, config["eos_token_id"], 1.5)
     print(tokenizer.decode(response[len(input_tokens):], skip_special_tokens=True))

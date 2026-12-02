@@ -2,17 +2,22 @@ import torch
 from forge.model import Llama
 from math import inf
 
-def generate(model: Llama, input_tokens, eos_tokens, temperature=0, top_k=0, top_p=1):
+def generate(model: Llama, input_tokens, eos_tokens, max_tokens, temperature=0, top_k=0, top_p=1):
     max_new_tokens = model.max_sequence_length - len(input_tokens)
+    max_new_tokens = min(max_new_tokens, max_tokens)
+    if max_new_tokens <= 0:
+        raise ValueError("prompt too long: N tokens, limit M")
     start = 0
     model.reset_kv_cache()
+    finish_reason = "length"
     for _ in range(max_new_tokens):
         response = sample(model(input_tokens[start:,])[-1], temperature, top_k, top_p)
         start = input_tokens.size()[0]
         if response in eos_tokens:
+            finish_reason = "stop"
             break
         input_tokens = torch.cat((input_tokens, response[None,...]), dim=0)
-    return input_tokens
+    return input_tokens, finish_reason
 
 def sample(logits, temperature, top_k, top_p):
     if temperature == 0:
