@@ -19,7 +19,7 @@ def generate(model: Llama, input_tokens, eos_tokens, max_tokens, temperature=0, 
         if on_token is not None:
             on_token(response)
         input_tokens = torch.cat((input_tokens, response[None,...]), dim=0)
-    return input_tokens, finish_reason
+    return input_tokens, len(input_tokens), finish_reason
 
 def sample(logits, temperature, top_k, top_p):
     if temperature == 0:

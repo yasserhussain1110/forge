@@ -10,6 +10,8 @@ model_id = "meta-llama/Llama-3.2-1B-Instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(model_id, clean_up_tokenization_spaces=False)
 
+detok = IncrementalDetokenizer(tokenizer)
+
 llama = load_llama(500)
 
 with open(hf_hub_download(model_id, "generation_config.json")) as f:
@@ -25,7 +27,7 @@ tokenized_chat = tokenizer.apply_chat_template(
 with torch.no_grad():
     input_tokens = tokenized_chat["input_ids"][0].to("cuda")
     # input_tokens = tokenized_chat["input_ids"][0]
-    detok = IncrementalDetokenizer(tokenizer)
+    
     response, finish_reason = generate(
         llama, input_tokens, config["eos_token_id"], max_tokens=256,
         on_token=detok.handle,

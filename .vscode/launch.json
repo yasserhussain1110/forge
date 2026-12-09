@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "uvicorn: toy",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["toy:app", "--app-dir", "src/scratch"],
+      "cwd": "${workspaceFolder}",
+      "jinja": true,
+      "justMyCode": true
+    }
+  ]
+}
