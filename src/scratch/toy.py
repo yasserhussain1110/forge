@@ -3,6 +3,10 @@ import time
 import asyncio
 from forge.chatbot import Chatbot
 from pydantic import BaseModel
+from fastapi.sse import EventSourceResponse
+from collections.abc import Iterable
+from fastapi.responses import StreamingResponse
+import json
 
 app = FastAPI()
 chat = Chatbot()
@@ -36,6 +40,7 @@ class ChatCompletions(BaseModel):
     temperature: float
     top_p: float
     seed: int
+    stream: bool
 
 class ChatMessages(BaseModel):
     role: str
@@ -43,6 +48,8 @@ class ChatMessages(BaseModel):
 
 @app.post("/v1/chat/completions")
 async def chat_completions(completion: ChatCompletions):
+    if completion.stream:
+        return StreamingResponse(chat_completions_stream(completion), media_type="text/event-stream")
     messages = [m.model_dump() for m in completion.messages]
     max_tokens = completion.max_tokens
     temperature = completion.temperature
@@ -64,3 +71,25 @@ async def chat_completions(completion: ChatCompletions):
             "total_tokens": prompt_token_length + response_token_length,
         },
     }
+
+def chat_completions_stream(completion: ChatCompletions):
+    messages = [m.model_dump() for m in completion.messages]
+    max_tokens = completion.max_tokens
+    temperature = completion.temperature
+    top_p = completion.top_p
+    g = chat.run_stream(messages, max_tokens, temperature, top_p)
+    for v in g:
+        chunk = {
+            "object": "chat.completion.chunk",
+            "created": int(time.time()),
+            "model": "forge",
+            "choices": [{
+                "index": 0,
+                "delta":{
+                    "role":"assistant",
+                    "content": v
+                }
+            }]
+        }
+        yield f"data: {json.dumps(chunk)}\n\n"
+    yield "data: [DONE]\n\n"

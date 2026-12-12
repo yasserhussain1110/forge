@@ -9,5 +9,6 @@ resp = client.chat.completions.create(
     temperature=0.7,
     top_p=0.9,
     seed=42,
+    stream=False
 )
 print(resp.choices[0].message.content)

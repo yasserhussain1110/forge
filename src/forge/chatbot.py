@@ -1,7 +1,7 @@
 from forge.model import load_llama
 from transformers import AutoTokenizer
 import torch
-from forge.generate import generate
+from forge.generate import generate, generate_stream
 from forge.detokenizer import IncrementalDetokenizer
 from huggingface_hub import hf_hub_download
 import json
@@ -39,3 +39,10 @@ class Chatbot:
                 llama, input_tokens, config["eos_token_id"], max_tokens, temperature, top_p=top_p)
             text = tokenizer.decode(response_tokens[prompt_token_length:], skip_special_tokens=True)
             return text, response_token_length - prompt_token_length, prompt_token_length, finish_reason
+
+    def run_stream(self, messages, max_tokens, temperature, top_p):
+            tokenized_chat = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt")
+            input_tokens = tokenized_chat["input_ids"][0].to("cuda")
+            with torch.no_grad():
+                return generate_stream(
+                    llama, input_tokens, config["eos_token_id"], max_tokens, temperature, top_p=top_p, on_token=detok.detokenize)
