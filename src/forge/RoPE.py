@@ -14,8 +14,8 @@ def do_rope(tensor, start, rope_theta, head_dim):
     cos = cos[:, None, :]
     sin = angles.sin()
     sin = sin[:, None, :]
-    cos = cos.to(tensor.device)
-    sin = sin.to(tensor.device)
+    cos = cos.to(tensor.device, tensor.dtype)
+    sin = sin.to(tensor.device, tensor.dtype)
     # N = tensor.size()[0]
     left_half = tensor[..., :tensor.shape[-1] // 2]
     right_half = tensor[..., tensor.shape[-1] // 2:]

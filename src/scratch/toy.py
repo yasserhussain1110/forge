@@ -79,17 +79,27 @@ def chat_completions_stream(completion: ChatCompletions):
     top_p = completion.top_p
     g = chat.run_stream(messages, max_tokens, temperature, top_p)
     for v in g:
-        chunk = {
-            "object": "chat.completion.chunk",
-            "created": int(time.time()),
-            "model": "forge",
-            "choices": [{
+        usage = None
+        choices = None
+        if isinstance(v, dict):
+            usage = {
+                **v,
+                "total_tokens": v["prompt_tokens"] + v["completion_tokens"]
+            }
+        else:
+            choices = [{
                 "index": 0,
                 "delta":{
                     "role":"assistant",
                     "content": v
                 }
             }]
+        chunk = {
+            "object": "chat.completion.chunk",
+            "created": int(time.time()),
+            "model": "forge",
+            "choices": choices,
+            "usage": usage
         }
         yield f"data: {json.dumps(chunk)}\n\n"
     yield "data: [DONE]\n\n"

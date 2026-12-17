@@ -38,6 +38,7 @@ def generate_stream(model: Llama, input_tokens, eos_tokens, max_tokens, temperat
         input_tokens = torch.cat((input_tokens, response[None,...]), dim=0)
 
 def sample(logits, temperature, top_k, top_p):
+    logits = logits.float()
     if temperature == 0:
         return torch.argmax(logits)
     logits = logits / temperature

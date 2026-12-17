@@ -1,4 +1,4 @@
-from torch import nn
+from torch import nn, bfloat16
 from forge.rmsnorm import RMSNorm
 from forge.decoder import Decoder
 from huggingface_hub import hf_hub_download
@@ -33,7 +33,7 @@ class Llama(nn.Module):
 
 def load_llama(max_sequence_length):
     weights = {
-        k.removeprefix("model."):v.float() for k,v in load_file(hf_hub_download(model_id, "model.safetensors")).items()
+        k.removeprefix("model."): v for k,v in load_file(hf_hub_download(model_id, "model.safetensors")).items()
     }
     with open(hf_hub_download(model_id, "config.json")) as f:
         config = json.load(f)
@@ -43,5 +43,5 @@ def load_llama(max_sequence_length):
         max_sequence_length
     )
     llama.load_state_dict(weights, strict=False)
-    return llama.to("cuda").eval()
+    return llama.to("cuda", bfloat16).eval()
     # return llama.eval()

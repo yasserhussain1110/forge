@@ -41,7 +41,7 @@ class Attention(nn.Module):
         if scores.size()[1] > 1:
             mask = torch.triu(torch.ones_like(scores, dtype=torch.bool), diagonal=1)
             scores[mask] = -math.inf
-        weights = torch.softmax(scores, dim=-1)
+        weights = torch.softmax(scores.float(), dim=-1).to(v_repeated.dtype)
         out = weights @ v_repeated
         out = out.movedim(0, 1).reshape(-1, self.num_attention_heads * self.num_head_dim)
         return self.o_proj(out)
