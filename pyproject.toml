@@ -35,3 +35,6 @@ torch = { index = "pytorch-cu132" }
 name = "pytorch-cu132"
 url = "https://download.pytorch.org/whl/cu132"
 explicit = true
+
+[project.scripts]
+forge-serve = "forge.serve:main"

@@ -80,7 +80,7 @@ def chat_completions_stream(completion: ChatCompletions):
     g = chat.run_stream(messages, max_tokens, temperature, top_p)
     for v in g:
         usage = None
-        choices = None
+        choices = []
         if isinstance(v, dict):
             usage = {
                 **v,
